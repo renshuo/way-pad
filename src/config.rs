@@ -143,6 +143,10 @@ pub struct PadSpec {
     /// 该 pad 的隐藏方式，覆盖顶层 hide_mode（move/opacity/suspend）
     #[serde(default)]
     pub hide_mode: Option<HideMode>,
+    /// 窗口已可见但不在最前时，toggle 先把它提到最前而不是直接隐藏
+    /// （默认 true）。设 false 则恢复经典 tdrop 行为：可见即隐藏
+    #[serde(default = "default_true")]
+    pub raise_on_toggle: bool,
 }
 
 impl PadSpec {
@@ -192,6 +196,7 @@ impl Default for PadSpec {
             fullscreen: false,
             wm_class: None,
             hide_mode: None,
+            raise_on_toggle: true,
         }
     }
 }
@@ -212,6 +217,17 @@ pub struct Pad {
 impl Pad {
     pub fn matches(&self, app_id: &str, title: &str) -> bool {
         self.app_id.is_match(app_id) && self.title.as_ref().is_none_or(|r| r.is_match(title))
+    }
+
+    /// 供同 crate 其他模块的测试直接构造 Pad（正常路径走 `Config::resolve`）
+    #[cfg(test)]
+    pub(crate) fn from_spec(name: &str, spec: PadSpec) -> Pad {
+        Pad {
+            name: name.to_string(),
+            app_id: Regex::new(&spec.app_id).expect("测试正则非法"),
+            title: None,
+            spec,
+        }
     }
 
     /// 是否配置了窗口几何（width/height/edge/margin/fullscreen 任一）

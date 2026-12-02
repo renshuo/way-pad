@@ -538,6 +538,15 @@ impl Backend for DriftSession {
         self.msg(&["close", "--id", &win.key])
     }
 
+    /// 只把窗口提到最前，不改位置/尺寸/透明度。
+    /// driftwm 没有独立的 raise 动作，聚焦就是置顶；但聚焦会把相机平移到
+    /// 窗口（若它不在视野内），所以聚焦后把相机移回原位，保持视野不动。
+    fn raise(&mut self, _pad: &Pad, win: &Win) -> Result<()> {
+        let st = self.fetch_state()?;
+        let cam = xy(&st.camera);
+        self.focus_keep_camera(win, cam)
+    }
+
     fn sync(&mut self) -> Result<()> {
         Ok(())
     }

@@ -30,6 +30,7 @@ launch_wait_ms = 1500
 #   title           匹配窗口标题的正则表达式（可选，省略或留空 = 不限定）
 #   launch          没有匹配窗口时启动的命令，经 sh -c 执行（可选）
 #   focus_on_show   显示时是否聚焦窗口（默认 true）
+#   raise_on_toggle 窗口已可见但不在最前时，先提到最前而不隐藏（默认 true）
 #   launch_wait_ms  该 pad 的启动等待超时（覆盖顶层值）
 #
 # 窗口几何（仅 driftwm 后端支持）：
@@ -55,7 +56,9 @@ edge = "top"
 margin = 24
 height = "50%"
 
-# 编辑器：视口 80% x 90%，居中；emacs 启动慢，单独放宽等待时间
+# 编辑器：视口 80% x 90%，居中；emacs 启动慢，单独放宽等待时间。
+# 若只想要纯开关（可见即隐藏、不需要"被盖住时先提上来"），
+# 可加 raise_on_toggle = false
 [pads.editor]
 app_id = '^way-pad-emacs$'
 launch = 'emacs --name way-pad-emacs'

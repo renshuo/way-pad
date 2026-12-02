@@ -87,6 +87,7 @@ fullscreen = true
 | `title` | pad | 匹配窗口标题的正则，可选 |
 | `launch` | pad | 无匹配窗口时启动的命令（`sh -c`），可选；不配置时 toggle 在无窗口时报错 |
 | `focus_on_show` | pad | 显示时是否聚焦，默认 `true` |
+| `raise_on_toggle` | pad | 窗口已可见但不在最前时，toggle 先把它**提到最前**而不隐藏，默认 `true`；设 `false` 恢复"可见即隐藏" |
 | `width` / `height` | pad | 显示时的窗口尺寸：像素（`1600`）或视口百分比（`"90%"`）；省略则保持当前尺寸 |
 | `edge` | pad | 停靠边：`top` / `bottom` / `left` / `right` / `center`（默认 `top`） |
 | `margin` | pad | 距视野边缘的边距（屏幕像素），默认 0 |
@@ -113,6 +114,17 @@ fullscreen = true
 suspend 模式的额外要求：`launch` 会被写入 way-pad 自动生成的 `.desktop` 条目（`~/.local/share/applications/way-pad-<pad>.desktop`），应为**可重复执行的完整命令**且不含 shell 语法（如 `&&`、管道）；窗口类名默认取 `app_id` 正则的字面值，复杂正则需显式配置 `wm_class`。
 
 按键保护：同一 pad 的 way-pad 进程互斥（flock）——快速连按或按键重复时，后到的实例直接退出，不会开出多个窗口。
+
+三态 toggle（`raise_on_toggle`，默认开启）：
+
+| pad 窗口当前状态 | 按快捷键的结果 |
+|---|---|
+| 不存在 | 启动 `launch` 并显示 |
+| 隐藏 | 显示（并按 `focus_on_show` 聚焦） |
+| 可见且在最前 | 隐藏 |
+| 可见但被别的窗口盖住 | **提到最前**，不隐藏 |
+
+这样 F1（zellij）→ F2（emacs）→ F1 的连按不会把垫在下面的 zellij 直接藏掉，而是先把它提上来；再按一次才隐藏。driftwm 没有独立的 raise 动作，聚焦即置顶，所以"提到最前"是聚焦窗口后把相机移回原位——视野不跳、位置尺寸不变。
 
 先跑 `way-pad list` 看当前窗口的 `app_id`/`title` 长什么样，再照着写正则。
 

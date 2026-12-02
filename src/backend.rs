@@ -34,6 +34,13 @@ pub trait Backend {
     /// 返回窗口最终应处的位置（driftwm 后端用于 launch 后校验定位）
     fn reveal(&mut self, pad: &Pad, win: &Win, focus: bool) -> Result<(f64, f64)>;
 
+    /// 把已可见的窗口提到最前，不改动位置与尺寸。
+    /// 默认退化为 reveal(focus=true)；driftwm 后端只聚焦（聚焦即置顶），
+    /// 避免 reveal 的定位流程让窗口先跳到视野中心再瞬移回去。
+    fn raise(&mut self, pad: &Pad, win: &Win) -> Result<()> {
+        self.reveal(pad, win, true).map(|_| ())
+    }
+
     /// 把 hide/reveal 已发出的请求冲到合成器
     fn sync(&mut self) -> Result<()>;
 
